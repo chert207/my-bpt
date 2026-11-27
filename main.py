@@ -1,10 +1,12 @@
 import asyncio
+import os
 import random
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from flask import Flask
+from threading import Thread
 
-import os
 API_TOKEN = os.environ.get('BOT_TOKEN')
 
 bot = None
@@ -13,6 +15,20 @@ dp = Dispatcher()
 games = {}
 casino_balances = {}
 battle_scores = {}
+
+# ========== FLASK ДЛЯ UPTIMEROBOT ==========
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Бот работает!"
+
+def run():
+    app.run(host='0.0.0.0', port=8080)
+
+def keep_alive():
+    t = Thread(target=run)
+    t.start()
 
 # ========== СТАРТ И ПОМОЩЬ ==========
 @dp.message(Command("start"))
@@ -786,6 +802,7 @@ async def handle_text(message):
 # ========== ЗАПУСК ==========
 async def main():
     global bot
+    keep_alive()
     bot = Bot(token=API_TOKEN)
     await dp.start_polling(bot)
 
